@@ -6,7 +6,7 @@ import 'dart:math';
 import 'package:control_flow_graph/control_flow_graph.dart';
 import 'package:control_flow_graph/src/loop.dart';
 import 'package:control_flow_graph/src/types.dart';
-import 'package:more/more.dart';
+import 'package:more/graph.dart';
 
 typedef SpillFunc = Operation Function(SSA ssa);
 typedef ReloadFunc = Operation Function(SSA ssa);

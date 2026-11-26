@@ -19,7 +19,7 @@ import 'package:control_flow_graph/src/optimizations/dce.dart';
 import 'package:control_flow_graph/src/phi.dart';
 import 'package:control_flow_graph/src/ssa.dart';
 import 'package:control_flow_graph/src/types.dart';
-import 'package:more/more.dart';
+import 'package:more/graph.dart';
 
 /// Represents a control flow graph operating on basic blocks of
 /// SSA operations.
@@ -382,8 +382,8 @@ class ControlFlowGraph {
 
   /// Print the computed merge sets in a readable format.
   void printMergeSets() {
-    final sorted = mergeSets.entries
-        .toSortedList(comparator: (a, b) => a.key.compareTo(b.key));
+    final sorted = mergeSets.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
     for (final entry in sorted) {
       print('${entry.key}: ${entry.value.map((b) => b.toString()).toList()}');
     }

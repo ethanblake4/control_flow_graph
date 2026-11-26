@@ -1,4 +1,4 @@
-## Unreleased
+## 1.4.0
 
 - Own SSA and frontend graph validation, including predecessor-specific phi checks.
 - Add ordered operand renaming, SSA equality constraints, and copy-chain lookup.
@@ -6,6 +6,7 @@
 - Add block layout with label preservation and target-driven branch relaxation.
 - Rename SSA values through the dominator tree and remove unused phi cycles.
 - Keep copy propagation's instructions and def-use metadata consistent.
+- Fix compatibility with `more` 4.9.0 and later by importing only its graph API.
 
 ## 1.3.0
 - Added working register allocation algorithm

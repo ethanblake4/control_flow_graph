@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'package:control_flow_graph/control_flow_graph.dart';
 import 'package:control_flow_graph/src/dominators.dart';
 import 'package:control_flow_graph/src/types.dart';
-import 'package:more/more.dart';
+import 'package:more/graph.dart';
 
 /// A static single assignment (SSA) form variable.
 class SSA {
@@ -320,7 +320,7 @@ String _subscripts = '₀₁₂₃₄₅₆₇₈₉';
 String _versionToSubscript(int version) {
   final vi = version >= 100000;
   final ver = vi ? version - 100000 : version;
-  return ver.toString().toList().map((c) {
+  return ver.toString().split('').map((c) {
         return _subscripts[int.parse(c)];
       }).join() +
       (vi ? '₊' : '');

@@ -2,7 +2,7 @@ import 'dart:collection';
 
 import 'package:control_flow_graph/control_flow_graph.dart';
 import 'package:control_flow_graph/src/types.dart';
-import 'package:more/more.dart';
+import 'package:more/graph.dart';
 
 bool isLiveInUsingMergeSet(
     int root,

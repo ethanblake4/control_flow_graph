@@ -1,7 +1,9 @@
+import 'dart:collection';
+
 import 'package:control_flow_graph/control_flow_graph.dart';
-import 'package:more/more.dart';
 import 'package:control_flow_graph/src/operation.dart';
 import 'package:control_flow_graph/src/types.dart';
+import 'package:more/graph.dart';
 
 /// Allocates constrained instructions, retaining block-local register contents
 /// and backing evicted live values with canonical SSA spill slots.
