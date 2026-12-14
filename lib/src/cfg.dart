@@ -1,6 +1,8 @@
 import 'dart:collection';
 
 import 'package:control_flow_graph/control_flow_graph.dart';
+import 'package:control_flow_graph/src/allocator/graph_coloring.dart'
+    as graph_coloring;
 import 'package:control_flow_graph/src/allocator/regalloc_new.dart'
     as regalloc_new;
 import 'package:control_flow_graph/src/allocator/register_pressure.dart';
@@ -548,6 +550,35 @@ class ControlFlowGraph {
           'Cannot allocate registers before converting to SSA form');
     }
     regalloc_new.allocateRegisters(graph, root.id!, _ids, regTypes, opCreators);
+  }
+
+  /// Allocates registers per typed bank using exact bitset liveness,
+  /// interference graph construction, and move-coalescing graph coloring.
+  ///
+  /// Must be called after [removePhiNodes]. Unlike [performRegisterAllocation],
+  /// this does not require [spillReloadVariables] beforehand and is suited to
+  /// multi-bank register machines with large or dynamically sized frames.
+  Map<int, BankAllocation> allocateRegistersGraphColoring({
+    required Iterable<int> typeIds,
+    Map<int, BankConfig> bankConfigs = const {},
+    Map<SSA, int> pinnedRegisters = const {},
+    List<int>? blockOrder,
+    Iterable<int> Function(int blockId)? extraSuccessors,
+  }) {
+    if (!inSSAForm) {
+      throw StateError(
+          'Cannot allocate registers before converting to SSA form');
+    }
+    return graph_coloring.allocateGraphColoring(
+      graph,
+      root.id!,
+      _ids,
+      typeIds: typeIds,
+      bankConfigs: bankConfigs,
+      pinnedRegisters: pinnedRegisters,
+      blockOrder: blockOrder,
+      extraSuccessors: extraSuccessors,
+    );
   }
 
   /// Assembles the post-register-allocation IR into concrete [Instruction]

@@ -48,7 +48,6 @@ void spill(
         : _initBlockUsual(
             graph, blocks, K, groupLock, nextUseDistances, types, block, wend);
 
-
     final preds = graph.predecessorsOf(block).toList();
 
     final sentry = <SSA>{};
@@ -65,9 +64,13 @@ void spill(
             .whereType<PhiNode>()
             .map((p) => p.target)
             .toSet();
-        final phiSources = blocks[block]!.code.whereType<PhiNode>()
-            .expand((phi) => phi.sources).toSet();
-        defer[pred] = (wentry.difference({...phiTargets, ...phiSources}), sentry);
+        final phiSources = blocks[block]!
+            .code
+            .whereType<PhiNode>()
+            .expand((phi) => phi.sources)
+            .toSet();
+        defer[pred] =
+            (wentry.difference({...phiTargets, ...phiSources}), sentry);
         continue;
       }
       final spill = sentry.difference(send[pred]!).intersection(wend[pred]!);
@@ -79,7 +82,6 @@ void spill(
 
     final (we, se) = _minAlgorithm(blocks[block]!, wentry, sentry, types,
         nextUseDistances[block]!, K, takeSlots, uses, spillFunc, reloadFunc);
-
 
     wend[block] = we;
     send[block] = se;
@@ -103,8 +105,10 @@ void spill(
 }
 
 int _beforeTerminator(List<Operation> code) => code.isNotEmpty &&
-        (code.last.isTerminator || code.last.writesTo == ControlFlowGraph.branch)
-    ? code.length - 1 : code.length;
+        (code.last.isTerminator ||
+            code.last.writesTo == ControlFlowGraph.branch)
+    ? code.length - 1
+    : code.length;
 
 /*
 Algorithm 1 The Min algorithm
@@ -167,9 +171,8 @@ in front of insn
     // Variables that are uses of the current instruction and already in W
     // must not be spilled by the second limit call — they're needed right
     // now and no reload would be inserted for them.
-    final protectedUses = insn is PhiNode
-        ? <SSA>{}
-        : insn.readsFrom.intersection(W)
+    final protectedUses =
+        insn is PhiNode ? <SSA>{} : insn.readsFrom.intersection(W)
           ..removeWhere((e) => e.name.startsWith('@'));
 
     if (!isControlFlow) {
@@ -211,8 +214,8 @@ in front of insn
       // a spill for them here would leave them unavailable to the instruction
       // with no corresponding reload inserted.
       final sForSecondLimit = {...S, ...protectedUses};
-      (W, spills) = _limit(block, i, comp, W, sForSecondLimit, next,
-          types, groupLock, nextK, nextUseDistances, spillFunc, 1);
+      (W, spills) = _limit(block, i, comp, W, sForSecondLimit, next, types,
+          groupLock, nextK, nextUseDistances, spillFunc, 1);
       i += spills;
       comp += spills;
     }
@@ -238,19 +241,18 @@ S ← S \ {v}
 W ← W[0:m]
 */
 (Set<SSA>, int) _limit(
-  BasicBlock block,
-  int i,
-  int comp,
-  Set<SSA> W,
-  Set<SSA> S,
-  Operation insn,
-  Map<int, RegType> types,
-  Map<SSA, RegisterGroup> groupLock,
-  Map<RegisterGroup, int> K,
-  Map<SSA, SplayTreeSet<int>> nextUseDistances,
-  SpillFunc spillFunc,
-  int ciOffset
-) {
+    BasicBlock block,
+    int i,
+    int comp,
+    Set<SSA> W,
+    Set<SSA> S,
+    Operation insn,
+    Map<int, RegType> types,
+    Map<SSA, RegisterGroup> groupLock,
+    Map<RegisterGroup, int> K,
+    Map<SSA, SplayTreeSet<int>> nextUseDistances,
+    SpillFunc spillFunc,
+    int ciOffset) {
   final nextUseAtInsn = <SSA, int>{};
   var ci = i - comp + ciOffset;
   // for each next use choose smallest value greater than i, or int32Max
