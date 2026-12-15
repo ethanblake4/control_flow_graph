@@ -47,4 +47,3 @@ void main() {
     expect(clone.hasPhiNodes, isTrue);
   });
 }
-

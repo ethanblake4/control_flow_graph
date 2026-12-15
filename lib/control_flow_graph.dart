@@ -1,6 +1,8 @@
 /// Library for creating and manipulating control flow graphs and SSA form.
 library control_flow_graph;
 
+export 'src/allocator/graph_coloring.dart'
+    show BankAllocation, BankConfig, allocateGraphColoring;
 export 'src/assembler.dart'
     show
         AssemblerConfig,
@@ -17,6 +19,7 @@ export 'src/operands.dart' show renameOperands;
 export 'src/validation.dart';
 export 'src/instructions/layout.dart';
 export 'src/analysis/ssa_values.dart';
+export 'src/optimizations/code_sinking.dart';
 export 'src/optimizations/common_expressions.dart';
 export 'src/ssa.dart' show SSA, AllocatedSSA, ImmediateSSA;
 export 'src/instructions/context.dart' show AssembleContext;

@@ -30,8 +30,7 @@ class BasicBlockBuilder {
     _cfg.linkAll(
       _blocks.where((b) {
         final last = b.code.lastOrNull;
-        return last == null ||
-            !(isTerminated?.call(last) ?? last.isTerminator);
+        return last == null || !(isTerminated?.call(last) ?? last.isTerminator);
       }),
       [block],
     );

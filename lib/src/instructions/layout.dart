@@ -5,11 +5,17 @@ import 'instruction.dart';
 /// edges that could become non-fallthrough edges after reordering.
 /// [branchTarget] reports conditional branch targets; [jumpTarget] reports
 /// unconditional jump targets. Both are rewritten through [retargetBranch].
+///
+/// When [invertBranch] is supplied and a block ends with a conditional branch
+/// whose target lands immediately next followed by an unconditional jump, the
+/// conditional branch is inverted to target the jump's destination and the
+/// trailing jump is eliminated.
 Map<int, List<T>> layoutBlocks<T extends Instruction>(
   Map<int, List<T>> blocks, {
   required int? Function(T instruction) jumpTarget,
   required int? Function(T instruction) branchTarget,
   required T Function(T instruction, int target) retargetBranch,
+  T? Function(T instruction, int newTarget)? invertBranch,
 }) {
   final originalOrder = blocks.keys.toList();
   final redirects = <int, int>{};
@@ -69,8 +75,19 @@ Map<int, List<T>> layoutBlocks<T extends Instruction>(
   final order = ordered.keys.toList();
   for (var i = 0; i + 1 < order.length; i++) {
     final code = ordered[order[i]]!;
-    if (code.isNotEmpty && jumpTarget(code.last) == redirects[order[i + 1]]) {
+    final nextTarget = redirects[order[i + 1]];
+    if (code.isNotEmpty && jumpTarget(code.last) == nextTarget) {
       code.removeLast();
+    } else if (invertBranch != null && code.length >= 2) {
+      final tailJump = jumpTarget(code.last);
+      final condTarget = branchTarget(code[code.length - 2]);
+      if (tailJump != null && condTarget == nextTarget) {
+        final inverted = invertBranch(code[code.length - 2], tailJump);
+        if (inverted != null) {
+          code[code.length - 2] = inverted;
+          code.removeLast();
+        }
+      }
     }
   }
   return ordered;
